@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDUCARE — Espaço Acadêmico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#00b46e;          /* header / barras de seção / pílulas */
+    --green-dark:#008b55;     /* fundo da barra lateral */
+    --green-hover:#12c47e;    /* hover das pílulas */
+    --navy:#014981;           /* caixas dos ícones de seção */
+    --blue:#005aa1;           /* breadcrumb / avatar / botões flutuantes */
+    --blue-dark:#01457c;      /* coluna de redes sociais */
+    --content:#ecf3fb;        /* fundo do conteúdo / pílula ativa */
+    --gray:#a4a9af;           /* texto "conteúdo não disponível" */
+    --gray-line:#bcc2c8;      /* traço do ícone triste */
+    --panel:#fafafa;          /* painel branco "SUA CONTA" */
+    --shadow:0 6px 18px rgba(0,0,0,.18);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:"Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color:#fff;
+    background:var(--content);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+
+  /* ============ TOPO / HEADER ============ */
+  .topbar{
+    flex:0 0 auto;
+    height:74px;
+    background:var(--green);
+    display:flex;
+    align-items:stretch;
+    position:relative;
+    z-index:40;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    padding:0 28px;
+    flex:0 0 auto;
+  }
+  .brand svg{height:38px;width:auto;display:block;}
+
+  .topnav{
+    flex:1 1 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:34px;
+  }
+  .topnav a{
+    color:#fff;
+    text-decoration:none;
+    font-weight:600;
+    font-size:17px;
+    letter-spacing:.4px;
+    padding:6px 2px;
+    transition:color .15s;
+    white-space:nowrap;
+  }
+  .topnav a:hover{color:#163e8f;}
+
+  /* painel branco SUA CONTA */
+  .account{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:var(--panel);
+    padding:0 30px 0 40px;
+    border-radius:48px 0 0 48px;
+    position:relative;
+    cursor:pointer;
+    z-index:30;
+  }
+  .account .lbl{
+    color:var(--blue);
+    font-weight:700;
+    font-size:17px;
+    letter-spacing:.3px;
+    white-space:nowrap;
+  }
+  .account .avatar{
+    width:44px;height:44px;border-radius:50%;
+    background:var(--blue);
+    display:grid;place-items:center;
+    flex:0 0 auto;
+  }
+  .account .avatar svg{width:26px;height:26px;color:#fff;}
+
+  /* menu suspenso da conta (aparece no hover) */
+  .account-menu{
+    position:absolute;
+    top:calc(100% + 8px);
+    right:0;
+    width:240px;
+    background:var(--green);
+    border-radius:7px;
+    box-shadow:var(--shadow);
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(-6px);
+    transition:opacity .16s, transform .16s, visibility .16s;
+    overflow:hidden;
+  }
+  .account-menu::before{
+    content:"";
+    position:absolute;
+    top:-8px;right:24px;
+    border-left:9px solid transparent;
+    border-right:9px solid transparent;
+    border-bottom:9px solid var(--green);
+  }
+  .account:hover .account-menu,
+  .account.open .account-menu{
+    opacity:1;visibility:visible;transform:translateY(0);
+  }
+  .account-menu a{
+    display:flex;align-items:center;gap:12px;
+    color:#fff;text-decoration:none;
+    padding:13px 18px;
+    font-size:14px;font-weight:600;letter-spacing:.3px;
+    border-bottom:1px solid rgba(255,255,255,.35);
+    transition:background .15s;
+  }
+  .account-menu a:last-child{border-bottom:0;}
+  .account-menu a:hover{background:rgba(255,255,255,.12);}
+  .account-menu a svg{width:18px;height:18px;flex:0 0 auto;}
+
+  /* ============ BREADCRUMB ============ */
+  .crumbbar{
+    flex:0 0 auto;
+    height:30px;
+    background:var(--blue);
+    display:flex;
+    align-items:center;
+    padding-left:16px;
+    font-size:12px;
+    letter-spacing:.6px;
+    color:#fff;
+    position:relative;
+    z-index:20;
+  }
+  #crumb{font-weight:600;}
+
+  /* ============ CORPO ============ */
+  .layout{
+    flex:1 1 auto;
+    display:flex;
+    min-height:0;
+    position:relative;
+  }
+
+  /* coluna principal: breadcrumb + conteúdo (à direita da barra lateral) */
+  .main-col{
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    min-height:0;
+  }
+
+  /* -------- barra lateral -------- */
+  .sidebar{
+    flex:0 0 256px;
+    width:256px;
+    background:var(--green-dark);
+    padding:8px 0 30px;
+    overflow-y:auto;
+    overflow-x:hidden;
+    transition:flex-basis .28s ease, width .28s ease, transform .28s ease, padding .28s ease;
+  }
+  .sidebar::-webkit-scrollbar{width:8px;}
+  .sidebar::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:8px;}
+
+  /* barra lateral recolhida (desktop): some empurrando o conteúdo */
+  body.collapsed .sidebar{
+    flex-basis:0;
+    width:0;
+    padding-top:0;padding-bottom:0;
+    overflow:hidden;
+  }
+
+  .section{margin:5px 0;}
+
+  .section-header{
+    position:relative;
+    display:flex;
+    align-items:center;
+    height:48px;
+    padding-left:60px;
+    padding-right:18px;
+    margin:0;
+    cursor:pointer;
+    user-select:none;
+  }
+  .section-header::before{           /* barra verde arredondada */
+    content:"";
+    position:absolute;
+    left:8px;top:1px;right:16px;bottom:1px;   /* respiro à direita */
+    background:var(--green);
+    border-radius:13px;
+  }
+  .section-header .ico-box{
+    position:absolute;
+    left:8px;top:1px;
+    width:48px;height:46px;
+    background:var(--navy);
+    border-radius:12px;
+    display:grid;place-items:center;
+    z-index:2;
+  }
+  .section-header .ico-box svg{width:24px;height:24px;color:#fff;}
+  .section-header .name{
+    position:relative;z-index:1;
+    font-weight:700;font-size:15px;letter-spacing:.6px;
+    margin-left: 10px;
+    color:#fff;flex:1 1 auto;
+  }
+  .section-header .chev{
+    position:relative;z-index:1;
+    width:20px;height:20px;color:#fff;
+  }
+
+  .submenu{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s ease;
+    padding:0 16px 0 8px;        /* pílulas alinhadas à esquerda + respiro à direita */
+  }
+  .section.open .submenu{max-height:520px;padding-top:4px;padding-bottom:2px;}
+
+  .menu-item{
+    display:block;
+    background:var(--green);
+    color:#fff;
+    border-radius:18px;
+    padding:8px 16px;
+    margin:7px 0;
+    font-size:14px;
+    cursor:pointer;
+    transition:background .15s, color .15s;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .menu-item:hover{background:var(--green-hover);}
+  .menu-item.active{
+    background:var(--content);
+    color:var(--green);
+    font-weight:700;
+  }
+
+  /* -------- área de conteúdo -------- */
+  .content{
+    flex:1 1 auto;
+    background:var(--content);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:auto;
+    position:relative;
+  }
+  .empty{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+    color:var(--gray);
+    padding:20px;
+  }
+  .empty .badge{width:72px;height:64px;color:var(--gray-line);}
+  .empty p{
+    margin:0;
+    text-align:center;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--gray);
+  }
+
+  /* botão recolher / expandir a barra lateral
+     (fica na área de conteúdo, à direita da barra lateral) */
+  .sidebar-toggle{
+    position:absolute;
+    top:14px;left:14px;
+    width:46px;height:46px;border-radius:50%;
+    background:var(--green);
+    border:0;cursor:pointer;
+    display:grid;place-items:center;
+    box-shadow:var(--shadow);
+    z-index:25;
+    transition:filter .15s;
+  }
+  .sidebar-toggle:hover{filter:brightness(1.06);}
+  .sidebar-toggle svg{width:24px;height:24px;color:#fff;}
+  .sidebar-toggle .ic-expand{display:none;}              /* mostra a seta quando aberto */
+  body.collapsed .sidebar-toggle .ic-collapse{display:none;}
+  body.collapsed .sidebar-toggle .ic-expand{display:block;} /* mostra o "três risquinhos" quando recolhido */
+
+  /* overlay (escurece o conteúdo quando a barra abre sobre ele no mobile) */
+  .overlay{
+    position:absolute;inset:0;
+    background:rgba(0,0,0,.35);
+    opacity:0;visibility:hidden;
+    transition:opacity .25s, visibility .25s;
+    z-index:15;
+    display:none;
+  }
+
+  /* ============ BOTÕES FLUTUANTES ============ */
+  /* coluna telefone + redes sociais */
+  .fab-social{
+    position:fixed;
+    right:26px;bottom:26px;
+    width:62px;
+    background:var(--blue);
+    border-radius:34px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    box-shadow:var(--shadow);
+    z-index:50;
+    overflow:hidden;
+  }
+  .fab-social a.social,
+  .fab-social .phone{
+    width:62px;height:62px;
+    display:grid;place-items:center;
+    color:#fff;text-decoration:none;
+    flex:0 0 auto;
+    position:relative;
+  }
+  .fab-social a.social::before{          /* círculo de destaque mais claro */
+    content:"";position:absolute;
+    width:44px;height:44px;border-radius:50%;
+    background:rgba(255,255,255,.10);
+  }
+  .fab-social a.social svg,
+  .fab-social .phone svg{width:26px;height:26px;position:relative;z-index:1;}
+  .fab-social .phone{cursor:pointer;}
+
+  /* estado recolhido: só o telefone aparece */
+  .fab-social a.social{
+    height:0;opacity:0;
+    transition:height .26s ease, opacity .2s ease;
+  }
+  .fab-social:hover a.social,
+  .fab-social.open a.social{
+    height:62px;opacity:1;
+  }
+
+  /* ============ RESPONSIVO ============ */
+  @media (max-width:880px){
+    /* no mobile a barra lateral abre POR CIMA do conteúdo */
+    .sidebar{
+      position:absolute;
+      top:0;left:0;bottom:0;
+      z-index:30;
+      flex-basis:256px;width:256px;
+      padding:8px 0 30px;
+      overflow-y:auto;
+    }
+    body.collapsed .sidebar{
+      flex-basis:256px;width:256px;
+      padding:8px 0 30px;
+      transform:translateX(-100%);   /* recolhido = escondido fora da tela */
+    }
+    body:not(.collapsed) .overlay{
+      display:block;opacity:1;visibility:visible;
+    }
+  }
+  @media (max-width:560px){
+    .topnav{display:none;}
+    .brand{padding:0 16px;}
+    .account{padding:0 18px 0 26px;}
+    .account .lbl{display:none;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="topbar">
+    <div class="brand" aria-label="EDUCARE">
+      <!-- Logo EDUCARE (do arquivo enviado) -->
+      <svg viewBox="0 0 1430.219 346.021" xmlns="http://www.w3.org/2000/svg">
+        <g transform="matrix(1, 0, 0, 1, -286.043823, -835.063538)">
+          <g fill="#ffffff">
+            <path d="M756.2,1026.7c0,5-4.2,9.2-9.2,9.2h-90.5c4.8,17.7,19.5,27.2,38,27.2c12.1,0,21.1-5,26.4-9.5 c2.4-2.1,5.5-2.4,8.2-0.8l15,9c4,2.4,4.5,7.7,1.3,11.1c-11.6,11.6-29.6,20.1-50.9,20.1c-44.3,0-73.6-29.3-73.6-69.9 c0-42,31.4-70.2,68.3-70.2C727.2,952.8,758.1,979.4,756.2,1026.7z M723,1010c-3.4-17.7-15.3-27.4-33.2-27.4 c-16.4,0-29.3,10.3-33.2,27.4H723z"/>
+            <path d="M889.5,905h14.8c5.3,0,9.5,4.2,9.5,9.5v165.7c0,5.3-4.2,9.5-9.5,9.5h-14.8c-5,0-9.2-4.2-9.2-9.5v-6.3 c-8.7,11.1-21.9,19-42.7,19c-41.4,0-65.2-35.1-65.2-69.9c0-35.1,23.7-70.2,65.2-70.2c20.8,0,34,7.9,42.7,19v-57.3 C880.3,909.2,884.5,905,889.5,905z M878.7,1023c0-20.8-12.9-38-35.9-38s-36.2,17.4-36.2,38c0,20.3,13.2,38,36.2,38 S878.7,1043.5,878.7,1023z"/>
+            <path d="M1057.3,955.9c5.3,0,9.5,4.2,9.5,9.5v114.8c0,5.3-4.2,9.5-9.5,9.5h-14.8c-5,0-9.2-4.2-9.2-9.5v-6.9 c-7.4,10.8-19.5,19.5-38.8,19.5c-33.8,0-49.1-27.2-49.1-55.4v-72c0-5.3,4.2-9.5,9.2-9.5h14.8c5,0,9.2,4.2,9.2,9.5v64.9 c0,17.2,7.4,30.1,26.1,30.1c19.8,0,28.5-14.5,28.5-30.1v-64.9c0-5.3,4.2-9.5,9.2-9.5H1057.3z"/>
+            <path d="M1188.7,1048.6c2.4-2.6,6.1-3.4,9-1.6l16.9,9.8c3.7,2.1,4.8,6.9,2.1,10.3c-12.7,15.8-32.5,25.9-55.4,25.9 c-40.1,0-70.7-30.9-70.7-69.9c0-39.3,30.6-70.2,70.7-70.2c23,0,42.7,10,55.4,25.9c2.6,3.4,1.6,8.2-2.1,10.6l-16.9,9.5 c-2.9,1.8-6.6,1.1-9-1.6c-6.3-7.4-15.6-12.1-27.4-12.1c-22.4,0-36.4,17.2-36.4,38c0,20.6,14,38,36.4,38 C1173.2,1061,1182.4,1056.2,1188.7,1048.6z"/>
+            <path d="M1348.1,955.9h14.5c5.3,0,9.5,4.2,9.5,9.5v114.8c0,5.3-4.2,9.5-9.5,9.5h-14.5c-5.3,0-9.5-4.2-9.5-9.5v-6.3 c-8.4,11.1-21.9,19-42.7,19c-41.4,0-65.2-35.1-65.2-69.9c0-35.1,23.7-70.2,65.2-70.2c20.8,0,34.3,7.9,42.7,19v-6.3 C1338.6,960.2,1342.8,955.9,1348.1,955.9z M1337.3,1023c0-20.8-13.2-38-36.2-38c-23,0-36.2,17.4-36.2,38c0,20.3,13.2,38,36.2,38 C1324.1,1061,1337.3,1043.5,1337.3,1023z"/>
+            <path d="M1474,953.3c4.2-0.5,7.9,2.6,7.9,7.1v21.1c0,4-3.2,7.1-7.1,7.1c-33-1.1-37.5,22.7-37.5,45.9v45.7 c0,5.3-4.2,9.5-9.2,9.5h-14.8c-5.3,0-9.5-4.2-9.5-9.5V965.4c0-5.3,4.2-9.5,9.5-9.5h14.8c5,0,9.2,4.2,9.2,9.5v12.1 C1445.8,963.9,1460,955.7,1474,953.3z"/>
+            <path d="M1630.5,1026.7c0,5-4.2,9.2-9.2,9.2h-90.5c4.8,17.7,19.5,27.2,38,27.2c12.1,0,21.1-5,26.4-9.5 c2.4-2.1,5.5-2.4,8.2-0.8l15,9c4,2.4,4.5,7.7,1.3,11.1c-11.6,11.6-29.6,20.1-50.9,20.1c-44.3,0-73.6-29.3-73.6-69.9 c0-42,31.4-70.2,68.3-70.2C1601.5,952.8,1632.3,979.4,1630.5,1026.7z M1597.2,1010c-3.4-17.7-15.3-27.4-33.2-27.4 c-16.4,0-29.3,10.3-33.2,27.4H1597.2z"/>
+          </g>
+          <path fill="#193A69" d="M563.8,894.6H390.6c-11.7,0-21.2,9.5-21.2,21.2V1089c0,11.7,9.5,21.2,21.2,21.2h173.2 c11.7,0,21.2-9.5,21.2-21.2V915.8C585,904.1,575.5,894.6,563.8,894.6z"/>
+          <g transform="matrix(1, 0, 0, 1, 0, 11)" fill="#ffffff">
+            <path d="M451.6,1056.7c0,0-12.6,21.6-13.2,23.9c-0.6,2.3,4.2,0.3,4.2,0.3l16.1-30.5L451.6,1056.7z"/>
+            <path d="M437.4,1083.2c0,0,3.2,0.2,5-0.9l-1.3,5.2c0,0-3.3,0.3-8.7,7.8L437.4,1083.2z"/>
+            <path d="M489.9,923.2c-4.1,4.3-7.4,8.5-7.4,8.5c-3.8,4.8-7.3,10.1-10.5,15.8c-1.1,2.2-2.2,4.5-3.3,6.7 c-2,4.4-3.8,9-5.3,14c-0.2,0.5-0.3,1.1-0.5,1.6c-0.5,1.8-0.9,3.7-1.4,5.5c-2.4,10.2-3.3,20.4-4.3,31c-1.5,15.5-3,31.5-9.1,48.7 l-6.2,17.5c5.6-8.8,18.2-33.8,25.9-59.4c1.9-6.2,3.5-13.2,5.3-20.6c6.8-28.9,15.1-63.8,42.6-88.8c-24.2,24.4-32,57.1-38.5,84.4 c-1.5,6.4-2.5,11.5-5.3,20.7c-7.5,24.9-17.6,44-25,56.4c3.1-3.9,6.2-7.8,9.3-11.6c17.8-19.8,35.5-42.5,44.8-74 c0.6-2.3,1.3-4.6,1.9-6.9c1.5-5.7,2.8-11.6,4.1-17.4c0.6-2.7,1.2-5.3,1.8-8c0.9-4.1,1.9-8.2,2.9-12.3c0.9-3.2,1.8-6.3,2.7-9.5 c1.3-4.2,2.8-8.3,4.5-12.2c0.7-1.5,1.4-2.9,2-4.4c1.5-3,3.2-6,5-8.7l7-10.4C531,891,502.9,909.6,489.9,923.2z"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <nav class="topnav">
+      <a href="#">HOME</a>
+      <a href="#">AULA ON-LINE</a>
+      <a href="#">ESPAÇO ACADÊMICO</a>
+    </nav>
+
+    <div class="account" id="account">
+      <span class="lbl">SUA CONTA</span>
+      <span class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></svg>
+      </span>
+      <div class="account-menu">
+        <a href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="16.5" x2="15" y2="16.5"/></svg>
+          DADOS PESSOAS
+        </a>
+        <a href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>
+          MEU E-MAIL
+        </a>
+        <a href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><polyline points="15 17 20 12 15 7"/><line x1="20" y1="12" x2="9" y2="12"/></svg>
+          SAIR
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== CORPO ===================== -->
+  <div class="layout">
+    <div class="overlay" id="overlay"></div>
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar" id="sidebar">
+      <nav>
+
+        <!-- CURSO -->
+        <div class="section open" data-section="CURSO">
+          <div class="section-header">
+            <span class="ico-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.4 5.1 8 4.6 4 5.1v12.4c4-.5 6.4 0 8 1.5M12 6.5c1.6-1.4 4-1.9 8-1.4v12.4c-4-.5-6.4 0-8 1.5M12 6.5V19"/></svg>
+            </span>
+            <span class="name">CURSO</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="submenu">
+            <div class="menu-item active">Integralização</div>
+            <div class="menu-item">Matrícula/Rematrícula</div>
+            <div class="menu-item">Quadro de horários</div>
+            <div class="menu-item">Atividades complementares</div>
+            <div class="menu-item">Histórico de matrícula</div>
+            <div class="menu-item">Ocorrências</div>
+            <div class="menu-item">Optativos/Eletivos</div>
+            <div class="menu-item">Notas e frequências</div>
+          </div>
+        </div>
+
+        <!-- FINANCEIRO -->
+        <div class="section" data-section="FINANCEIRO">
+          <div class="section-header">
+            <span class="ico-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><line x1="3" y1="10.5" x2="21" y2="10.5"/></svg>
+            </span>
+            <span class="name">FINANCEIRO</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="submenu">
+            <div class="menu-item">Débitos</div>
+            <div class="menu-item">Situação financeira</div>
+            <div class="menu-item">Demonstrativo IRPF</div>
+            <div class="menu-item">Quitação anual</div>
+            <div class="menu-item">Negociação</div>
+          </div>
+        </div>
+
+        <!-- SERVIÇOS -->
+        <div class="section" data-section="SERVIÇOS">
+          <div class="section-header">
+            <span class="ico-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <span class="name">SERVIÇOS</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="submenu">
+            <div class="menu-item">Serviços on-line</div>
+            <div class="menu-item">Estágio</div>
+            <div class="menu-item">Pedido de bolsa</div>
+            <div class="menu-item">Ajuste de matrícula</div>
+          </div>
+        </div>
+
+        <!-- ORIENTAÇÕES -->
+        <div class="section" data-section="ORIENTAÇÕES">
+          <div class="section-header">
+            <span class="ico-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4H17a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H18"/><path d="M9 4v6l2-1.3L13 10V4"/></svg>
+            </span>
+            <span class="name">ORIENTAÇÕES</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="submenu">
+            <div class="menu-item">Avaliação institucional</div>
+            <div class="menu-item">Troca de senha</div>
+          </div>
+        </div>
+
+      </nav>
+    </aside>
+
+    <!-- COLUNA PRINCIPAL: breadcrumb + conteúdo -->
+    <div class="main-col">
+
+      <!-- breadcrumb (fica ao lado da barra lateral; ocupa a tela toda quando recolhida) -->
+      <div class="crumbbar"><span id="crumb">CURSO / INTEGRALIZAÇÃO</span></div>
+
+      <!-- CONTEÚDO -->
+      <main class="content">
+        <!-- recolhe (seta) / expande (três risquinhos) a barra lateral -->
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Recolher menu">
+          <svg class="ic-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="6" y2="12"/><polyline points="12 6 6 12 12 18"/></svg>
+          <svg class="ic-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+
+        <div class="empty">
+          <svg class="badge" viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="58" height="50" rx="5"/>
+            <line x1="3" y1="16" x2="61" y2="16"/>
+            <circle cx="50" cy="9.5" r=".4"/><circle cx="53.5" cy="9.5" r=".4"/><circle cx="57" cy="9.5" r=".4"/>
+            <path d="M21 28l7 7M28 28l-7 7" />
+            <path d="M43 28l7 7M50 28l-7 7" />
+            <path d="M25 45c2.2-3 9.8-3 12 0" />
+          </svg>
+          <p>Conteúdo não<br>disponivel</p>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ===================== BOTÕES FLUTUANTES ===================== -->
+  <div class="fab-social" id="fabSocial">
+    <!-- ===== TROQUE OS href="#" PELOS SEUS LINKS ===== -->
+    <a class="social" href="#" aria-label="YouTube">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="19" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.2 9.3l5 2.7-5 2.7z" fill="currentColor"/></svg>
+    </a>
+    <a class="social" href="#" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.2 8.6h2.3V5.6h-2.4c-2 0-3.5 1.5-3.5 3.5v1.6H8.4v3h2.2V21h3v-7.3h2.3l.5-3h-2.8V9.4c0-.5.3-.8.8-.8z"/></svg>
+    </a>
+    <a class="social" href="#" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <!-- telefone (clique para expandir no mobile) -->
+    <div class="phone" id="phoneBtn" aria-label="Contato">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </div>
+  </div>
+
+<script>
+  /* ---------- acordeão (uma seção aberta por vez) ---------- */
+  const sections = document.querySelectorAll('.section');
+  sections.forEach(sec => {
+    sec.querySelector('.section-header').addEventListener('click', () => {
+      const wasOpen = sec.classList.contains('open');
+      sections.forEach(s => s.classList.remove('open'));
+      if (!wasOpen) sec.classList.add('open');
+    });
+  });
+
+  /* ---------- seleção de item + breadcrumb ---------- */
+  const crumb = document.getElementById('crumb');
+  document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      const sectionName = item.closest('.section').dataset.section;
+      crumb.textContent = (sectionName + ' / ' + item.textContent).toUpperCase();
+      // recolhe a barra lateral no mobile após escolher
+      if (window.matchMedia('(max-width:880px)').matches) {
+        document.body.classList.add('collapsed');
+      }
+    });
+  });
+
+  /* ---------- recolher / expandir a barra lateral ---------- */
+  const overlay = document.getElementById('overlay');
+  const toggle = document.getElementById('sidebarToggle');
+  function syncToggleLabel(){
+    const collapsed = document.body.classList.contains('collapsed');
+    toggle.setAttribute('aria-label', collapsed ? 'Expandir menu' : 'Recolher menu');
+  }
+  toggle.addEventListener('click', () => {
+    document.body.classList.toggle('collapsed');
+    syncToggleLabel();
+  });
+  overlay.addEventListener('click', () => {
+    document.body.classList.add('collapsed');
+    syncToggleLabel();
+  });
+
+  /* começa recolhido em telas pequenas */
+  if (window.matchMedia('(max-width:880px)').matches) {
+    document.body.classList.add('collapsed');
+  }
+  syncToggleLabel();
+
+  /* ---------- toque: abrir menu da conta e redes sociais ---------- */
+  const account = document.getElementById('account');
+  account.addEventListener('click', (e) => {
+    // só alterna em telas de toque (sem hover real)
+    if (window.matchMedia('(hover:none)').matches) {
+      e.stopPropagation();
+      account.classList.toggle('open');
+    }
+  });
+  const fabSocial = document.getElementById('fabSocial');
+  document.getElementById('phoneBtn').addEventListener('click', (e) => {
+    if (window.matchMedia('(hover:none)').matches) {
+      e.stopPropagation();
+      fabSocial.classList.toggle('open');
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!account.contains(e.target)) account.classList.remove('open');
+    if (!fabSocial.contains(e.target)) fabSocial.classList.remove('open');
+  });
+</script>
+</body>
+</html>
